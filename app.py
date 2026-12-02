@@ -6,19 +6,17 @@ Swagger UI disponible en la raíz ("/").
 """
 import os
 
+import joblib
 import pandas as pd
 from flask import Flask
 from flask_restx import Api, Resource, fields
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import r2_score
 
-# ---- Modelo (mismos datos del ejercicio 2) ----
-df = pd.DataFrame({
-    "kilometros": [10, 20, 30, 40, 50, 60, 70, 80],
-    "costo": [150, 190, 220, 270, 300, 340, 380, 420],
-})
-modelo = LinearRegression().fit(df[["kilometros"]], df["costo"])
-R2 = float(r2_score(df["costo"], modelo.predict(df[["kilometros"]])))
+# ---- Modelo (entrenado con entrenar_modelo.py y guardado con joblib) ----
+RUTA_MODELO = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "modelo_mantenimiento.pkl")
+_guardado = joblib.load(RUTA_MODELO)
+modelo = _guardado["modelo"]
+R2 = _guardado["r2"]
 
 # Última predicción (en memoria)
 ultima = {"prediccion": None}
